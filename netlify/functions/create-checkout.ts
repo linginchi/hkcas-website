@@ -8,6 +8,13 @@ export const handler: Handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return json(405, { error: "Method not allowed" });
   }
+  // 2026-12-03 CEO 裁定：線上付款暫停（Stripe webhook 端點持續失敗，12-08 停止重試）。
+  // 預設關閉；如需重開，在 Netlify 環境變數設 PAYMENTS_ENABLED=true 並重新部署。
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return json(503, {
+      error: "線上付款暫停中 / Online payment is suspended. Please contact us directly.",
+    });
+  }
   if (!isStaff(event)) {
     return json(401, { error: "Unauthorized" });
   }
